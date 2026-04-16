@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediSecure — Pharmacogenomic Risk Prediction</title>
+  <meta name="description" content="AI-powered pharmacogenomic risk prediction using CPIC guidelines and Gemini AI. Upload VCF data for clinical drug-gene interaction analysis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 style="font-family:'DM Serif Display',serif;color:var(--accent-primary);margin-bottom:8px">MediSecure</h2>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em">Initializing Pipeline</p>
+  </div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </div>
+      Medi<span style="color:var(--accent-mid);font-style:italic">Secure</span>
+    </div>
+    <div class="nav-badge">VishwaNova Hackathon 2026</div>
+  </header>
+
+  <main class="container">
+    <div class="hero reveal">
+      <div class="hero-pill">Pharmacogenomics · CPIC-Aligned · Gemini AI Hybrid</div>
+      <h1 class="hero-headline">Precision Medicine <em class="accent-italic">Risk Prediction</em></h1>
+      <p class="hero-sub">Upload patient VCF data to receive CPIC guideline-matched risk assessments with Gemini-powered clinical explanations, alternate medications, and validation proof chains.</p>
+    </div>
+
+    <div class="bento-grid reveal" id="mainBento">
+      <!-- ── INPUT COLUMN ── -->
+      <div class="bento-card card-col-5">
+        <h2 class="bento-title">Configure Analysis <span class="bento-step">01</span></h2>
+
+        <!-- Dropzone -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <p class="drop-text">Drop VCF file or browse</p>
+          <p class="drop-hint">Max 5MB · .vcf only</p>
+          <input type="file" class="file-input" id="fileInput" accept=".vcf">
+        </div>
+        <div class="file-info" id="fileInfo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span class="file-info-text" id="fileName">...</span>
+          <span class="file-info-text" style="text-align:right" id="fileSize">...</span>
+        </div>
+
+        <!-- VCF Preview Panel -->
+        <div class="vcf-preview" id="vcfPreview">
+          <div class="vcf-preview-header" id="vcfPreviewToggle">
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>VCF File Preview</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="vcf-variant-count" id="vcfVariantCount">0 variants</span>
+              <svg class="vcf-chevron" id="vcfChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+          <div class="vcf-preview-body" id="vcfPreviewBody">
+            <div class="vcf-meta" id="vcfMeta"></div>
+            <div class="vcf-table-wrap" id="vcfTableWrap"></div>
+          </div>
+        </div>
+
+        <!-- Drug Search -->
+        <h2 class="bento-title" style="margin-top:2rem;font-size:1.25rem">Target Medications</h2>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem">Search CPIC database or type any drug name (Gemini AI fallback for unknown drugs)</p>
+        <div class="drug-search-wrap">
+          <svg class="drug-search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="drug-search" id="drugSearch" placeholder="Search drugs... (e.g. Codeine, Warfarin, Metformin)" autocomplete="off">
+          <div class="drug-dropdown" id="drugDropdown"></div>
+        </div>
+        <div class="selected-drugs" id="selectedDrugs"></div>
+
+        <!-- Quick select -->
+        <div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem">
+          <button class="drug-btn" data-drug="CODEINE" style="font-size:.65rem;padding:.4rem .6rem;border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s">CODEINE</button>
+          <button class="drug-btn" data-drug="WARFARIN" style="font-size:.65rem;padding:.4rem .6rem;border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s">WARFARIN</button>
+          <button class="drug-btn" data-drug="CLOPIDOGREL" style="font-size:.65rem;padding:.4rem .6rem;border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s">CLOPIDOGREL</button>
+          <button class="drug-btn" data-drug="SIMVASTATIN" style="font-size:.65rem;padding:.4rem .6rem;border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s">SIMVASTATIN</button>
+          <button class="drug-btn" data-drug="AZATHIOPRINE" style="font-size:.65rem;padding:.4rem .6rem;border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s">AZATHIOPRINE</button>
+          <button class="drug-btn" data-drug="FLUOROURACIL" style="font-size:.65rem;padding:.4rem .6rem;border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;transition:all .2s">5-FU</button>
+        </div>
+
+        <!-- Model Selection -->
+        <h2 class="bento-title" style="margin-top:2rem;font-size:1.25rem">AI Engine Layer</h2>
+        <select class="model-select" id="providerSelect" onchange="updateModelOptions()">
+          <option value="gemini">Google Gemini</option>
+          <option value="groq">Groq Inference</option>
+          <option value="openrouter">OpenRouter Network</option>
+        </select>
+        <select class="model-select" id="modelSelect">
+          <option value="gemini-2.0-flash">gemini-2.0-flash (Recommended)</option>
+          <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+          <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+        </select>
+
+        <div class="error-msg" id="errorBox"></div>
+        <button class="btn-primary" id="analyzeBtn" onclick="runAnalysis()">
+          <span class="pulse-dot"></span> <span class="btn-text">Run Diagnostic</span>
+        </button>
+      </div>
+
+      <!-- ── PIPELINE COLUMN ── -->
+      <div class="bento-card card-col-7" style="display:flex;flex-direction:column;background:var(--bg-secondary);border:none">
+        <h2 class="bento-title">Analysis Pipeline <span class="bento-step">02</span></h2>
+
+        <!-- Quick test button at top -->
+        <div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--text-secondary);font-weight:700">Quick test:</span>
+          <button class="btn-ghost" onclick="loadSampleVCF()">⚡ Simulate Patient File →</button>
+        </div>
+
+        <!-- Pipeline steps — compact -->
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem">
+          <div class="pipeline-step-card"><span class="pipeline-num">1</span><div><div class="pipeline-label">VCF PARSING</div><p class="pipeline-desc">Extract variants, rsIDs, chromosomal positions</p></div></div>
+          <div class="pipeline-step-card"><span class="pipeline-num">2</span><div><div class="pipeline-label">VARIANT VALIDATION</div><p class="pipeline-desc">Match against dbSNP and known pharmacogene variants</p></div></div>
+          <div class="pipeline-step-card"><span class="pipeline-num">3</span><div><div class="pipeline-label">STAR ALLELE MAPPING</div><p class="pipeline-desc">Map to star alleles (e.g., CYP2D6 *4/*4)</p></div></div>
+          <div class="pipeline-step-card"><span class="pipeline-num">4</span><div><div class="pipeline-label">CPIC GUIDELINE MATCHING</div><p class="pipeline-desc">Rule-based matching against 30+ drug guidelines</p></div></div>
+          <div class="pipeline-step-card" style="border:1px dashed #7C3AED30"><span class="pipeline-num" style="background:#7C3AED">5</span><div><div class="pipeline-label" style="color:#7C3AED">GEMINI AI LAYER</div><p class="pipeline-desc">Fallback for unknown drugs + clinical explanations</p></div></div>
+        </div>
+
+        <!-- Dynamic Patient Genomic Profile -->
+        <div class="genomic-profile" id="genomicProfile">
+          <div class="genomic-profile-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+            <span>Patient Genomic Profile</span>
+          </div>
+
+          <!-- Empty state -->
+          <div class="genomic-empty" id="genomicEmpty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--border)" stroke-width="1.5"><path d="M9 12h.01M15 12h.01M10 16s1.5 1 2 1 2-1 2-1"/><circle cx="12" cy="12" r="10"/></svg>
+            <p>Upload or simulate a VCF file<br>to see the patient's genomic summary</p>
+          </div>
+
+          <!-- Filled state -->
+          <div class="genomic-filled" id="genomicFilled" style="display:none">
+            <div class="genomic-stats-grid">
+              <div class="genomic-stat">
+                <span class="genomic-stat-value" id="gpTotalVariants">0</span>
+                <span class="genomic-stat-label">Total Variants</span>
+              </div>
+              <div class="genomic-stat">
+                <span class="genomic-stat-value" id="gpPharmaVariants">0</span>
+                <span class="genomic-stat-label">Pharmacogene</span>
+              </div>
+              <div class="genomic-stat">
+                <span class="genomic-stat-value" id="gpHighImpact">0</span>
+                <span class="genomic-stat-label">High Impact</span>
+              </div>
+              <div class="genomic-stat">
+                <span class="genomic-stat-value" id="gpGeneCount">0</span>
+                <span class="genomic-stat-label">Genes Found</span>
+              </div>
+            </div>
+
+            <div class="genomic-genes" id="gpGeneChips"></div>
+
+            <div class="genomic-risk-bar" id="gpRiskBar">
+              <div class="risk-bar-label">Estimated Risk Profile</div>
+              <div class="risk-bar-track">
+                <div class="risk-bar-fill" id="gpRiskFill" style="width:0%"></div>
+              </div>
+              <div class="risk-bar-labels">
+                <span>Low</span><span>Moderate</span><span>High</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Database stats -->
+        <div style="margin-top:auto;padding-top:1rem;border-top:1px solid rgba(0,0,0,.06);display:flex;gap:1rem;flex-wrap:wrap">
+          <div class="db-stat-pill"><strong>30+</strong> Drugs</div>
+          <div class="db-stat-pill"><strong>8</strong> Pharmacogenes</div>
+          <div class="db-stat-pill"><strong>CPIC A/B</strong> Evidence</div>
+          <div class="db-stat-pill" style="background:#EDE9FE;color:#5B21B6;border-color:#DDD6FE"><strong>Gemini</strong> Fallback</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="bento-grid reveal" id="loadingSection" style="display:none">
+      <div class="loading-overlay visible">
+        <div class="loading-circle"></div>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.875rem;margin-bottom:1.5rem;color:var(--accent-primary)">Diagnostic Pipeline Active</h3>
+        <div class="loading-steps">
+          <div class="loading-step" id="step1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Parsing VCF variants...</div>
+          <div class="loading-step" id="step2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Validating against dbSNP...</div>
+          <div class="loading-step" id="step3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Mapping star alleles &amp; diplotypes...</div>
+          <div class="loading-step" id="step4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Calling metabolizer phenotypes...</div>
+          <div class="loading-step" id="step5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Matching CPIC guidelines...</div>
+          <div class="loading-step" id="step6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Gemini explanation layer...</div>
+          <div class="loading-step" id="step7"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Compiling clinical report...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-container reveal" id="resultsContainer">
+      <div class="bento-grid">
+        <div class="bento-card card-col-12" style="background:transparent;border:none;padding:0;box-shadow:none">
+          <h2 class="bento-title" style="margin-bottom:1.5rem;font-size:2.25rem">Clinical Insights <span class="bento-step">03</span></h2>
+          <div class="drug-tabs" id="resultsTabsNav"></div>
+        </div>
+        <div class="bento-card card-col-12" style="padding:0;background:transparent;border:none;box-shadow:none" id="resultsTabsContent"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <svg viewBox="0 0 24 24" style="width:20px;height:20px;display:inline-block;vertical-align:middle;margin-right:8px"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="var(--accent-primary)" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>
+            MediSecure
+          </div>
+          <p class="footer-text">CPIC-aligned pharmacogenomic risk prediction with Gemini AI clinical explanations. 30+ drugs, 8 pharmacogenes.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Engine</div>
+          <a href="#" class="footer-link">CPIC Rule Engine</a>
+          <a href="#" class="footer-link">Gemini AI Fallback</a>
+          <a href="#" class="footer-link">VCF Parser v3</a>
+          <a href="#" class="footer-link">Star Allele Mapper</a>
+        </div>
+        <div>
+          <div class="footer-col-title">Legal</div>
+          <a href="#" class="footer-link">Privacy Policy</a>
+          <a href="#" class="footer-link">HIPAA Scope</a>
+          <a href="#" class="footer-link">Research License</a>
+          <a href="#" class="footer-link">Terms of Use</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 VishwaNova Hackathon. Not for diagnostic use without clinical authorization.</span>
+        <span>v3.0 · CPIC + Gemini Hybrid · Team Diamond</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
